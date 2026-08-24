@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎈 A Birthday Mystery Awaits... 🎈</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #0b0c10;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Gold Confetti/Glow Background effects */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.05) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        h1 {
+            color: #d4af37;
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .instructions {
+            color: #c0c0c0;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 40px;
+            max-width: 400px;
+            line-height: 1.4;
+        }
+
+        /* Screen 1: Letter Selection */
+        .selection-screen {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 600px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .envelope-container {
+            flex: 1;
+            min-width: 240px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .envelope {
+            background: linear-gradient(135deg, #1f2833 0%, #121821 100%);
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5), inset 0 0 15px rgba(212, 175, 55, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .envelope:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(212, 175, 55, 0.2), inset 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .envelope-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 8px rgba(212,175,55,0.4));
+        }
+
+        .envelope-label {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+        }
+
+        /* Screen 2: Scratch Card */
+        .scratch-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.5s ease-out;
+            width: 100%;
+        }
+
+        .card-container {
+            position: relative;
+            width: 320px;
+            height: 400px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            border: 3px solid #d4af37;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+        }
+
+        /* Under the scratch layer (The Reward) */
+        .reward-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            background: radial-gradient(circle, #232526 0%, #111414 100%);
+        }
+
+        .birthday-badge {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .reward-title {
+            color: #c0c0c0;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .reward-text {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.3;
+            text-shadow: 0 0 15px rgba(255,255,255,0.2);
+        }
+        
+        .reward-highlight {
+            color: #d4af37;
+            display: block;
+            margin-top: 5px;
+            font-size: 2rem;
+            text-shadow: 0 0 10px rgba(212,175,55,0.4);
+        }
+
+        /* Top Scratch Canvas Layer */
+        #scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+            z-index: 10;
+            touch-action: none; /* Prevents mobile scrolling while scratching */
+        }
+
+        /* Success Message Overlay */
+        .celebration-overlay {
+            display: none;
+            margin-top: 25px;
+            text-align: center;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .celebration-btn {
+            background: linear-gradient(90deg, #d4af37 0%, #aa7c11 100%);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(212,175,55,0.4);
+            transition: transform 0.2s;
+        }
+
+        .celebration-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: LETTER SELECTION -->
+    <div id="setup-view">
+        <h1 id="main-title">Mystery Birthday Surprise</h1>
+        <p class="instructions" id="main-instructions">Pick one letter to unlock your official birthday scratch card. Choose carefully!</p>
+        
+        <div class="selection-screen">
+            <div class="envelope-container" onclick="selectLetter('A')">
+                <div class="envelope">
+                    <div class="envelope-icon">✉️</div>
+                    <div class="envelope-label">LETTER A</div>
+                </div>
+            </div>
+            <div class="envelope-container" onclick="selectLetter('B')">
+                <div class="envelope">
+                    <div class="envelope-icon">✉️</div>
+                    <div class="envelope-label">LETTER B</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: SCRATCH CARD DISPLAY -->
+    <div id="scratch-view" class="scratch-screen">
+        <h1>Scratch to Reveal!</h1>
+        <p class="instructions">Use your finger or mouse to rub off the silver surface and reveal your birthday prize.</p>
+        
+        <div class="card-container">
+            <!-- Hidden Reward Layout -->
+            <div class="reward-layer">
+                <div class="birthday-badge">🎁</div>
+                <div class="reward-title">You Have Won:</div>
+                <div id="reward-output" class="reward-text">Loading your prize...</div>
+            </div>
+            <!-- Interactive Scratch Layer -->
+            <canvas id="scratch-canvas" width="320" height="400"></canvas>
+        </div>
+
+        <!-- Hidden Action Button triggered after scratch completions -->
+        <div id="celebration" class="celebration-overlay">
+            <h2 style="color: #d4af37; margin-bottom: 10px;">🎉 Happy Birthday! 🎉</h2>
+            <p style="color: #aaa; margin-bottom: 15px;">Screenshots count as proof!</p>
+            <button class="celebration-btn" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Define our two custom rewards
+        const rewards = {
+            'A': 'A Gorgeous New <span class="reward-highlight">Tattoo</span> worth <span class="reward-highlight">R2500</span>',
+            'B': 'Exclusive <span class="reward-highlight">Audi Shoes</span> From Adidas'
+        };
+
+        let canvas = document.getElementById('scratch-canvas');
+        let ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let totalPixels = 320 * 400;
+        let thresholdCleared = false;
+
+        function selectLetter(choice) {
+            // Set the target reward based on user choice
+            document.getElementById('reward-output').innerHTML = rewards[choice];
+            
+            // Swap screens
+            document.getElementById('setup-view').style.display = 'none';
+            document.getElementById('scratch-view').style.display = 'flex';
+            
+            // Initialize the canvas surface texture
+            initScratchLayer();
+        }
+
+        function initScratchLayer() {
+            // Draw luxury silver-gray matte texture
+            let gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#a6a6a6');
+            gradient.addColorStop(0.5, '#7f7f7f');
+            gradient.addColorStop(1, '#595959');
+            ctx.fillStyle = gradient;
